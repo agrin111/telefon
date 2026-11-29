@@ -1,0 +1,46 @@
+appId: ir.agrin.telefon
+productName: Agrin Telefon
+copyright: شرکت آهن آگرین
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - electron/**/*
+  - build/icon.png
+  - build/icon.svg
+  - package.json
+  - '!**/*.map'
+  # React و آیکن‌ها در بسته Vite قرار گرفته‌اند و node_modules لازم نیست.
+  - '!node_modules/**/*'
+
+asar: true
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  # electron-builder این PNG را خودش به ICO تبدیل می‌کند.
+  icon: build/icon.png
+  artifactName: AgrinTelefon-Setup-${version}.${ext}
+
+portable:
+  artifactName: AgrinTelefon-Portable-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: دفتر تلفن آهن آگرین
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  language: 1065

@@ -1,0 +1,59 @@
+name: ساخت و بررسی برنامه
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: بررسی نوع‌ها، تست و ساخت
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: نصب وابستگی‌ها
+        run: npm install
+
+      - name: بررسی نوع‌ها
+        run: npm run typecheck
+
+      - name: تست‌ها
+        run: npm test
+
+      - name: ساخت رابط کاربری
+        run: npm run build
+
+  installer:
+    name: ساخت نصب‌کننده ویندوز
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: نصب وابستگی‌ها
+        run: npm install
+
+      - name: ساخت نصب‌کننده و نسخه پرتابل
+        run: npm run dist:win
+
+      - name: بارگذاری خروجی
+        uses: actions/upload-artifact@v4
+        with:
+          name: agrin-telefon-windows
+          path: |
+            release/*.exe
+            release/*.blockmap
+          if-no-files-found: error
